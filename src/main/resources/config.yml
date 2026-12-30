@@ -1,0 +1,23 @@
+changes-per-minute: 30
+groups:
+  default:
+    prefix: '&7'
+    suffix: ''
+    nodes: [mayak.use, mayak.claim, mayak.claims.2]
+  vip:
+    weight: 10
+    prefix: '&6[VIP] &f'
+    suffix: ''
+    nodes: [mayak.homes.10, mayak.claims.4, mayak.kit.vip]
+  premium:
+    weight: 20
+    parents: [vip]
+    prefix: '&b[Premium] &f'
+    suffix: ''
+    nodes: [mayak.homes.20, mayak.claims.8, mayak.kit.vip, mayak.kit.premium]
+users: {}
+
+
+personal: {}
+temporary: {}
+names: {}

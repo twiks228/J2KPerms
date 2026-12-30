@@ -1,0 +1,18 @@
+# От 1 до 9 цветов RGB без символа решётки.
+colors: ['25D9CD', '5C98FF', '9966FF', 'FF68C6', 'FF665E', 'FFB444', 'F9E265', '66EA95', 'FFFFFF']
+two-person: false
+catalog: [mayak.feature.ah, mayak.feature.shop, mayak.feature.clan, mayak.use, mayak.claim, mayak.homes.10, mayak.homes.20, mayak.claims.4, mayak.claims.8, mayak.kit.vip, j2k.chat.color, j2k.chat.bold, j2k.chat.magic]
+templates:
+  empty: {title: 'Базовая • наследует default', weight: 0, nodes: []}
+  builder: {title: 'Строитель', weight: 10, nodes: [mayak.homes.10, mayak.claims.4]}
+  premium: {title: 'Премиум', weight: 20, nodes: [mayak.homes.20, mayak.claims.8, j2k.chat.color, j2k.chat.bold]}
+
+
+donate-enabled: true
+# Символы пользовательского шрифта подключённого ресурспака.
+icons-enabled: false
+glyphs: {default: "\uE201 ", vip: "\uE202 ", premium: "\uE203 "}
+titles:
+  player: '&7[Путник]'
+  builder: '&a[Зодчий]'
+  hero: '&6[Герой]'

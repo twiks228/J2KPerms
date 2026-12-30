@@ -1,0 +1,13 @@
+name: J2KPerms
+version: 0.9.0
+api-version: '1.21.4'
+main: dev.j2k.J2KPerms
+softdepend: [PlaceholderAPI, Vault]
+permissions:
+  j2k.admin: {default: op}
+commands:
+  donate: {}
+  titles: {}
+  prefix: {permission: j2k.admin}
+  j2k:
+    aliases: [j2kperms]

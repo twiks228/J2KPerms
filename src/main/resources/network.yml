@@ -1,0 +1,8 @@
+# local = локальные файлы. На одну сеть ровно один publisher.
+# На остальных серверах replica получает группы и права из MySQL.
+mode: local
+network: rift
+interval-seconds: 15
+url: 'jdbc:mysql://localhost:3306/minecraft?connectTimeout=4000&socketTimeout=5000'
+user: ''
+password: ''
