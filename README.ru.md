@@ -4,22 +4,32 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-**Группы, права, префиксы и титулы для серверов Paper**
+**Ввод через AsyncChatEvent, переводы кнопок, пять страниц справки и права NexItems в каталоге.**
 
-[![Сборка](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml/badge.svg)](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml)
-![Java](https://img.shields.io/badge/Java-21-187F86)
-![Maven](https://img.shields.io/badge/Maven_Wrapper-3.9.11-3959A3)
-![Version](https://img.shields.io/badge/version-0.9.0-7953BD)
+[![Build](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml/badge.svg)](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml)
+![Java](https://img.shields.io/badge/JDK-21-187F86)
+![Paper](https://img.shields.io/badge/Paper-1.21.4_API-3959A3)
+![Version](https://img.shields.io/badge/version-0.9.1-7953BD)
 
-[Сборка](#сборка) · [Установка](#установка) · [Настройки](#настройки-сервера) · [Исходники](src/main/java) · [Сообщить об ошибке](https://github.com/twiks228/J2KPerms/issues)
+[Скачать J2KPerms-0.9.1.jar](https://github.com/twiks228/J2KPerms/releases/download/v0.9.1/J2KPerms-0.9.1.jar) · [Релизы](https://github.com/twiks228/J2KPerms/releases) · [YAML](src/main/resources) · [Issues](https://github.com/twiks228/J2KPerms/issues)
 
 </div>
+
+**Совместимость.** Сборка под Java 21. Проверен запуск на RiftCore 26.4.1 (Paper, Java 25). Проверка запуска не охватывает все игровые сценарии.
+
+## Что нового
+
+`/j2k help 1` — обзор, `2` — права, `3` — назначение групп, `4` — оформление и управление, `5` — поиск и диагностика. При наличии Mayak учитывается выбранный через `/lang` язык. В каталоге появляются права NexItems, если плагин установлен.
+
+Переводы кнопок находятся в [labels.properties](src/main/resources/labels.properties). Некоторые динамические сообщения остаются на русском. Для Windows доступен build.cmd.
+
+
 
 J2KPerms позволяет собрать привилегию в игровом меню, проверить её права и назначить игроку. Вместе с Mayak группы управляют лимитами и оформлением чата и TAB.
 
 ## Скачать и установить
 
-[Скачать J2KPerms-0.9.0.jar](https://github.com/twiks228/J2KPerms/releases/download/v0.9.0/J2KPerms-0.9.0.jar) · [Все релизы](https://github.com/twiks228/J2KPerms/releases)
+[Все релизы](https://github.com/twiks228/J2KPerms/releases)
 
 Ссылки English и Русский вверху меняют язык документации. Игровой интерфейс преимущественно на русском. Общего переключателя языка игры в этой версии нет.
 
@@ -28,7 +38,7 @@ J2KPerms позволяет собрать привилегию в игрово�
 | Paper 1.21.4 | Целевая версия, Java 21. Игровая проверка релиза не проводилась |
 | Более новые Paper, Purpur и RiftCore | Проверьте на копии сервера. Верхняя граница совместимости не установлена. Для Paper 26.1+ нужна Java 25 |
 | Старее 1.21.4 | Ниже заявленной версии API |
-| Spigot и CraftBukkit | Используется Bukkit API, работа на этих ядрах не проверена |
+| Spigot и CraftBukkit | Требуется Paper AsyncChatEvent |
 | Folia, Fabric, Forge, Velocity, BungeeCord | Не поддерживаются. В сети с прокси устанавливайте JAR на игровой сервер Paper |
 
 Если скачали готовый JAR, переходите к разделу [Установка](#установка).
@@ -56,7 +66,7 @@ cd J2KPerms
 sh ./mvnw clean package
 ```
 
-Готовый файл — **`target/J2KPerms-0.9.0.jar`**. При установленном Maven также работает `mvn clean package`. На GitHub откройте Actions → Build → успешный запуск → Artifacts и распакуйте архив J2KPerms.
+Готовый файл — **`target/J2KPerms-0.9.1.jar`**. При установленном Maven также работает `mvn clean package`. На GitHub откройте Actions → Build → успешный запуск → Artifacts и распакуйте архив J2KPerms.
 
 ## Установка
 

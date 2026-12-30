@@ -4,16 +4,26 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-**Permission groups, rank design and player titles for Paper**
+**Paper rank and permission manager with visual editors, inheritance, temporary access and player titles.**
 
 [![Build](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml/badge.svg)](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml)
-![Java](https://img.shields.io/badge/Java-21-187F86)
-![Maven](https://img.shields.io/badge/Maven_Wrapper-3.9.11-3959A3)
-![Version](https://img.shields.io/badge/version-0.9.0-7953BD)
+![Java](https://img.shields.io/badge/JDK-21-187F86)
+![Paper](https://img.shields.io/badge/Paper-1.21.4_API-3959A3)
+![Version](https://img.shields.io/badge/version-0.9.1-7953BD)
 
-[Download J2KPerms-0.9.0.jar](https://github.com/twiks228/J2KPerms/releases/download/v0.9.0/J2KPerms-0.9.0.jar) · [Releases](https://github.com/twiks228/J2KPerms/releases) · [Build](#build) · [Configuration](#configuration) · [Report an issue](https://github.com/twiks228/J2KPerms/issues)
+[Download J2KPerms-0.9.1.jar](https://github.com/twiks228/J2KPerms/releases/download/v0.9.1/J2KPerms-0.9.1.jar) · [Releases](https://github.com/twiks228/J2KPerms/releases) · [YAML](src/main/resources) · [Issues](https://github.com/twiks228/J2KPerms/issues)
 
 </div>
+
+**Compatibility.** Targets Java 21. Startup verified on RiftCore 26.4.1 (Paper, Java 25). This smoke test does not cover all in-game behavior.
+
+## What changed
+
+Use `/j2k help 1` for the overview, `2` for permissions, `3` for assignments, `4` for group management and `5` for diagnostics. Help follows Mayak’s `/lang` selection when available. Installing NexItems adds its nodes to the permissions catalog.
+
+Button translations are in [labels.properties](src/main/resources/labels.properties). Some dynamic messages remain in Russian. Windows users can run build.cmd.
+
+
 
 Build a rank in the inventory editor, preview its permissions and assign it to players. [Mayak](https://github.com/twiks228/Mayak) can display group tags and apply group limits.
 
@@ -26,16 +36,16 @@ Build a rank in the inventory editor, preview its permissions and assign it to p
 | Paper 1.21.4 | Build target. No in-game validation for this release |
 | Later Paper, Purpur and RiftCore | Candidates for testing on a staging server. No verified upper version limit |
 | Older than 1.21.4 | Below the declared API version |
-| Spigot / CraftBukkit | Uses Bukkit APIs, but compatibility has not been tested |
+| Spigot / CraftBukkit | Paper AsyncChatEvent required |
 | Folia, Fabric, Forge, Velocity, BungeeCord | Unsupported. Install on the Paper backend behind a proxy |
 
 The language links above switch documentation only. The in-game interface is primarily Russian. This version has no global English language switch.
 
 ## Install
 
-1. Download the JAR above. GitHub’s source archives are for developers.
+1. Build the JAR below. GitHub’s source archives are for developers.
 2. Stop the server and back up existing plugin data and databases.
-3. Put one copy of `J2KPerms-0.9.0.jar` in `plugins/` and remove older copies of the same plugin.
+3. Put one copy of `J2KPerms-0.9.1.jar` in `plugins/` and remove older copies of the same plugin.
 4. Start Paper and check the log. Try `/j2k me` and, as an administrator, `/j2k`.
 
 Edit the generated files in `plugins/J2KPerms/`. The [bundled templates](src/main/resources) are defaults for new installations. Merge example keys into existing YAML sections and use spaces for indentation.
@@ -145,7 +155,7 @@ cd J2KPerms
 | macOS / Linux | `sh ./mvnw clean package` |
 | System Maven | `mvn clean package` |
 
-Output: **`target/J2KPerms-0.9.0.jar`**. The project compiles against Spigot API 1.21.4 with Java release 21. [GitHub Actions](https://github.com/twiks228/J2KPerms/actions) also produces build artifacts.
+Output: **`target/J2KPerms-0.9.1.jar`**. The project compiles against Spigot API 1.21.4 with Java release 21. [GitHub Actions](https://github.com/twiks228/J2KPerms/actions) also produces build artifacts.
 
 ## Troubleshooting
 

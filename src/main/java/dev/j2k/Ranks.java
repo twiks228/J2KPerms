@@ -28,7 +28,7 @@ final class Ranks {
             m.add(slot++,mat,"2 • Выбрать значок",List.of(),()->wizard(p,g,preset,color,mat,nodes));
         }
         slot=18;
-        for(String node:j.designer.getStringList("catalog")){
+        for(String node:j.catalogNodes()){
             if(slot>=45)break;
             m.add(slot++,nodes.contains(node)?Material.LIME_DYE:Material.GRAY_DYE,j.meaning(node),List.of("3 • Включить или убрать",node),()->{
                 if(!nodes.remove(node))nodes.add(node);wizard(p,g,preset,color,icon,nodes);
@@ -127,3 +127,4 @@ final class Ranks {
         page(m,page,rows.size(),n->history(p,n));m.add(49,Material.ARROW,"Назад",List.of(),()->j.settings(p,null,null));j.show(p,m);
     }
 }
+

@@ -20,6 +20,11 @@ public final class J2KPerms extends JavaPlugin implements Listener {
     private static final Pattern DURATION=Pattern.compile("([1-9][0-9]{0,5})([mhdw])");
 
     final Network network=new Network(this);
+    List<String> catalogNodes(){
+        var nodes=new LinkedHashSet<>(designer.getStringList("catalog"));
+        if(Bukkit.getPluginManager().isPluginEnabled("NexItems"))nodes.addAll(List.of("nexitems.catalog","nexitems.use","nexitems.emoji","nexitems.edit","nexitems.give","nexitems.admin"));
+        return new ArrayList<>(nodes);
+    }
     public void onEnable(){
         saveDefaultConfig();
         getConfig().setDefaults(new YamlConfiguration());
@@ -29,7 +34,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         if(!Files.exists(path("players.yml")))snapshot(true);
         if(Bukkit.getPluginManager().isPluginEnabled("Vault"))VaultChat.register(this);
         if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI"))new J2KExpansion(this).register();
-        Bukkit.getPluginManager().registerEvents(this,this);
+        Bukkit.getPluginManager().registerEvents(this,this); Labels.load(this); PaperChat.register(this,EventPriority.LOWEST,this::input);
         expire();
         Bukkit.getOnlinePlayers().forEach(this::apply);
         Bukkit.getScheduler().runTaskTimer(this,this::expire,20,20);
@@ -205,17 +210,17 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         network.stop();screens.clear();io.shutdown();try{if(!io.awaitTermination(15,java.util.concurrent.TimeUnit.SECONDS))getLogger().severe("Save timeout");}catch(InterruptedException e){Thread.currentThread().interrupt();}
     }
     static final class Panel implements InventoryHolder {
-        final Inventory inventory;
+        Inventory inventory; final String heading; final Set<Integer> labels=new HashSet<>();
         final Map<Integer,Runnable> buttons=new HashMap<>();
         boolean busy,playerView;
-        Panel(String title){inventory=Bukkit.createInventory(this,54,InterfaceSkin.title+title);}
+        Panel(String title){heading=InterfaceSkin.title+title;inventory=Bukkit.createInventory(this,54,heading);}
         public Inventory getInventory(){return inventory;}
         void add(int slot,Material mat,String title,List<String> lines,Runnable fn){
             var i=new ItemStack(mat);
             var meta=i.getItemMeta();
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&',InterfaceSkin.button+title));
             meta.setLore(InterfaceSkin.wrap(lines.stream().map(InterfaceSkin::color).toList()));
-            i.setItemMeta(meta);inventory.setItem(slot,i);buttons.put(slot,fn);
+            labels.add(slot);i.setItemMeta(meta);inventory.setItem(slot,i);buttons.put(slot,fn);
         }
     }
     void screen(Player p,UUID target,String rank,int page){
@@ -400,7 +405,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         m.add(49,Material.ARROW,"Назад",List.of(),()->screen(p,target,rank,0));show(p,m);
     }
     record Prompt(String action,String subject){}
-    final Map<UUID,Prompt> prompts=new HashMap<>();
+    final Map<UUID,Prompt> prompts=new java.util.concurrent.ConcurrentHashMap<>();
     final Map<UUID,Long> lastClick=new HashMap<>();
     void prompt(Player p,String action,String subject){
         p.closeInventory();UUID id=p.getUniqueId();Prompt request=new Prompt(action,subject);prompts.put(id,request);
@@ -409,9 +414,15 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         p.sendMessage(" §7Отмена • cancel   §8|   §760 секунд");
         Bukkit.getScheduler().runTaskLater(this,()->{if(prompts.get(id)==request){prompts.remove(id);Player q=Bukkit.getPlayer(id);if(q!=null)q.sendMessage("Время истекло");}},1200);
     }
-    @EventHandler(priority=EventPriority.LOWEST) public void input(PlayerChatEvent e){
-        Player p=e.getPlayer();Prompt req=prompts.remove(p.getUniqueId());if(req==null)return;
-        e.setCancelled(true);String answer=e.getMessage().trim();
+    private void input(Player p,String text,Cancellable event,Set<?> viewers){
+        Prompt req=prompts.remove(p.getUniqueId());
+        if(req==null)return;
+        event.setCancelled(true);
+        Bukkit.getScheduler().runTask(this,()->{
+            if(p.isOnline() && Bukkit.getPlayer(p.getUniqueId())==p)answerPrompt(p,req,text.trim());
+        });
+    }
+    private void answerPrompt(Player p,Prompt req,String answer){
         if(answer.equalsIgnoreCase("cancel")||!p.hasPermission("j2k.admin"))return;
         try{
             require(answer.length()<=128,"Слишком длинная строка");
@@ -453,7 +464,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         m.add(48,Material.BARRIER,"Закрыть",List.of(),p::closeInventory);
         m.add(49,Material.NETHER_STAR,"Назад",List.of(),()->screen(p,null,null,0));show(p,m);
     }
-    void show(Player p,Panel m){screens.put(p.getUniqueId(),m);p.openInventory(m.inventory);}
+    void show(Player p,Panel m){m.inventory=Labels.localize(m,m.inventory,m.heading,m.labels,english(p));screens.put(p.getUniqueId(),m);p.openInventory(m.inventory);}
     @EventHandler public void click(InventoryClickEvent e){
         var id=e.getWhoClicked().getUniqueId();
         var m=screens.get(id);
@@ -540,7 +551,60 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         for(String g:ranks(id))for(String line:getConfig().getStringList("groups."+g+".commands"))s.sendMessage("  §7• §f"+line);
         if(s.hasPermission("j2k.admin"))s.sendMessage(" §8Проверить право  §7/j2k check "+name(id)+" mayak.use");
     }
+    boolean english(CommandSender s){
+        if(!(s instanceof Player p))return true;
+        var plugin=Bukkit.getPluginManager().getPlugin("Mayak");
+        if(plugin!=null&&plugin.isEnabled())try{return (boolean)plugin.getClass().getMethod("english",Player.class).invoke(plugin,p);}
+        catch(ReflectiveOperationException ignored){}
+        return !p.getLocale().startsWith("ru");
+    }
     void help(CommandSender s,String topic){
+        boolean en=english(s);
+        if(!en&&Set.of("rights","prefix","groups").contains(topic)){classicHelp(s,topic);return;}
+        boolean admin=s.hasPermission("j2k.admin");
+        var rows=List.of(
+            "me|Мои права и срок|My rank and expiry",
+            "help 2|Следующая страница|Next help page",
+            "settings|Настройки и история|Settings and history",
+            "approvals|Заявки на подтверждение|Review pending requests",
+            "list|Список групп|List groups",
+            "edit vip|Открыть редактор|Edit group",
+            "stats|Численность групп|Group sizes",
+            "node vip allow j2k.chat.color|Выдать право группе|Grant a group permission",
+            "node vip deny j2k.chat.color|Запретить право|Explicitly deny",
+            "node vip remove j2k.chat.color|Сбросить правило|Clear rule",
+            "check Steve mayak.use|Источник права|Trace a permission",
+            "user Steve allow mayak.use|Личное право|Personal permission",
+            "world Steve allow mayak.use world|Право в мире|World permission",
+            "timed Steve mayak.use 1d|Право на день|Grant for one day",
+            "create builder|Создать группу|Create group",
+            "set Steve vip|Назначить группу|Set primary group",
+            "temp Steve vip 7d|Группа на неделю|Seven-day rank",
+            "reset Steve|Вернуть базовую группу|Reset rank",
+            "add Steve vip|Добавить группу|Add group",
+            "remove Steve vip|Снять группу|Remove group",
+            "parent vip add default|Добавить родителя|Add parent",
+            "prefix vip &6[VIP]|Префикс группы|Group prefix",
+            "suffix vip &7+|Суффикс группы|Group suffix",
+            "weight vip 10|Приоритет группы|Group weight",
+            "clone vip elite|Копия группы|Clone group",
+            "rename vip elite|Переименовать группу|Rename group",
+            "delete elite|Удалить группу|Delete group",
+            "purge vip|Снять группу у всех|Remove group from everyone",
+            "info Steve|Карточка игрока|Player details",
+            "lsuser Steve|Сведения о правах|Permission details",
+            "find mayak.use|Поиск права|Find permission",
+            "reload|Перечитать настройки|Reload settings");
+        int page=switch(topic){case "rights"->2;case "groups"->3;case "prefix"->4;default->topic.matches("[1-5]")?Integer.parseInt(topic):1;};
+        if(!admin)page=1;
+        s.sendMessage("§3◆ §bJ2KPerms §8│ §f"+(en?"Help":"Справка")+" "+page+"/"+(admin?5:1));
+        for(String row:rows.subList((page-1)*7,admin?Math.min(rows.size(),page*7):1)){
+            String[] parts=row.split("[|]");
+            s.sendMessage(" §b/j2k "+parts[0]+" §8› §f"+parts[en?2:1]);
+        }
+        if(admin)s.sendMessage(" §7/j2k help 1–5   •   /prefix Steve &6[VIP]");
+    }
+    void classicHelp(CommandSender s,String topic){
         s.sendMessage("§8━━━━  §b§lJ2K §8┃ §fСправка  §8━━━━");
         if(!s.hasPermission("j2k.admin")){
             s.sendMessage(" §b/j2k me §8› §fМоя группа, срок и возможности");return;
@@ -586,7 +650,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         String path=action.equals("node")?"groups."+subject+".nodes":"personal."+subject;
         var direct=getConfig().getStringList(path);
         int slot=10;
-        for(String n:designer.getStringList("catalog")){
+        for(String n:catalogNodes()){
             if(slot>43)break;
             if(slot==17)slot=19;
             Material icon=direct.contains(n)?Material.LIME_DYE:direct.contains("-"+n)?Material.RED_DYE:Material.GRAY_DYE;
@@ -838,7 +902,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         if(!c.getName().equals("j2k")&&!c.getName().equals("prefix"))return List.of();
         if(!s.hasPermission("j2k.admin"))return a.length==1?List.of("me","help").stream().filter(n->n.startsWith(a[0])).toList():List.of();
         if(c.getName().equals("prefix"))return a.length==1?null:List.of("clear","&6[VIP]","&b[Premium]");
-        if(a.length==2&&a[0].equals("help"))return List.of("groups","rights","prefix");
+        if(a.length==2&&a[0].equals("help"))return List.of("groups","rights","prefix","1","2","3","4","5");
         if(a.length>0&&((a.length==4&&Set.of("node","user","world").contains(a[0]))||(a.length==3&&Set.of("check","timed").contains(a[0]))||(a.length==2&&a[0].equals("find"))))
             return Bukkit.getPluginManager().getPermissions().stream().map(org.bukkit.permissions.Permission::getName).filter(n->n.startsWith(a[a.length-1])).sorted().toList();
         Collection<String> options=switch(a.length){
@@ -851,3 +915,7 @@ public final class J2KPerms extends JavaPlugin implements Listener {
         return options.stream().filter(v->v.toLowerCase(Locale.ROOT).startsWith(a[a.length-1].toLowerCase(Locale.ROOT))).toList();
     }
 }
+
+
+
+

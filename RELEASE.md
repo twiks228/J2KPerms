@@ -1,22 +1,11 @@
-## J2KPerms 0.9.0
+## J2KPerms 0.9.1
 
-Rank editor, permission checks, titles and group quotas. Start with `/j2k me`.
+Paper AsyncChatEvent for editor input, multilingual labels, five help pages and NexItems permission discovery.
 
-Download **J2KPerms-0.9.0.jar** below, place it in the server’s plugins folder and restart. Back up existing data first. [English guide](https://github.com/twiks228/J2KPerms/blob/v0.9.0/README.md)
-
-**Target:** Paper for Minecraft Java Edition 1.21.4. The plugin declares API 1.21.4 and requires Java 21 or later. Use the Java version required by your server (Java 21 for Paper 1.21.4, Java 25 for Paper 26.1+).
-
-| Server | Support |
-| --- | --- |
-| Paper 1.21.4 | Build target. No in-game validation for this release |
-| Later Paper, Purpur and RiftCore | Candidates for testing on a staging server. No verified upper version limit |
-| Older than 1.21.4 | Below the declared API version |
-| Spigot / CraftBukkit | Uses Bukkit APIs, but compatibility has not been tested |
-| Folia, Fabric, Forge, Velocity, BungeeCord | Unsupported. Install on the Paper backend behind a proxy |
-
+Download **J2KPerms-0.9.1.jar**, back up plugin data, stop the server and replace the old JAR. Use Paper with Java 21 or the newer JDK required by your server. [English guide](https://github.com/twiks228/J2KPerms/blob/v0.9.1/README.md)
 
 ## Русский
 
-Скачайте **J2KPerms-0.9.0.jar** из Assets. Сохраните копию данных, остановите сервер, замените старый JAR в папке plugins и запустите сервер. [Руководство на русском](https://github.com/twiks228/J2KPerms/blob/v0.9.0/README.ru.md)
+Ввод через AsyncChatEvent, переводы кнопок, пять страниц справки и права NexItems в каталоге.
 
-Целевая версия — Paper 1.21.4 с Java 21. На новых версиях используйте Java по требованиям ядра. Для Paper 26.1+ нужна Java 25. Верхняя версия не подтверждена игровыми тестами. Purpur и RiftCore требуют проверки. Folia и прокси не поддерживаются.
+Скачайте **J2KPerms-0.9.1.jar**. Сохраните данные, остановите сервер, замените предыдущую версию в plugins и запустите Paper. Для 26.4.1 используйте Java 25. [Подробнее](https://github.com/twiks228/J2KPerms/blob/v0.9.1/README.ru.md)

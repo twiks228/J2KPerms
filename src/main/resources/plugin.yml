@@ -1,13 +1,16 @@
 name: J2KPerms
-version: 0.9.0
+version: 0.9.1
+authors: [twiks228]
 api-version: '1.21.4'
 main: dev.j2k.J2KPerms
 softdepend: [PlaceholderAPI, Vault]
 permissions:
   j2k.admin: {default: op}
 commands:
-  donate: {}
-  titles: {}
-  prefix: {permission: j2k.admin}
+  donate: {description: Compare ranks / Сравнить группы}
+  titles: {description: Choose title / Выбрать титул}
+  prefix: {description: Set personal tag / Настроить тег, permission: j2k.admin}
   j2k:
+    description: Rank controls / Управление группами • /j2k help
     aliases: [j2kperms]
+
