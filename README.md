@@ -2,79 +2,66 @@
 
 # J2KPerms
 
-**Группы, права, префиксы и титулы для серверов Paper**
+[English](README.md) · [Русский](README.ru.md)
 
-[![Сборка](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml/badge.svg)](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml)
+**Permission groups, rank design and player titles for Paper**
+
+[![Build](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml/badge.svg)](https://github.com/twiks228/J2KPerms/actions/workflows/build.yml)
 ![Java](https://img.shields.io/badge/Java-21-187F86)
 ![Maven](https://img.shields.io/badge/Maven_Wrapper-3.9.11-3959A3)
 ![Version](https://img.shields.io/badge/version-0.9.0-7953BD)
 
-[Сборка](#сборка) · [Установка](#установка) · [Настройки](#настройки-сервера) · [Исходники](src/main/java) · [Сообщить об ошибке](https://github.com/twiks228/J2KPerms/issues)
+[Download J2KPerms-0.9.0.jar](https://github.com/twiks228/J2KPerms/releases/download/v0.9.0/J2KPerms-0.9.0.jar) · [Releases](https://github.com/twiks228/J2KPerms/releases) · [Build](#build) · [Configuration](#configuration) · [Report an issue](https://github.com/twiks228/J2KPerms/issues)
 
 </div>
 
-J2KPerms позволяет собрать привилегию в игровом меню, проверить её права и назначить игроку. Вместе с Mayak группы управляют лимитами и оформлением чата и TAB.
+Build a rank in the inventory editor, preview its permissions and assign it to players. [Mayak](https://github.com/twiks228/Mayak) can display group tags and apply group limits.
 
-## Сборка
+## Compatibility
 
-Нужны **JDK 21 или новее** и интернет для первой сборки. Проверьте `java -version` и `javac -version`. Maven Wrapper скачает Maven и зависимости. Устанавливать второй плагин для компиляции не требуется.
+**Target:** Paper for Minecraft Java Edition 1.21.4. The plugin declares API 1.21.4 and requires Java 21 or later. Use the Java version required by your server (Java 21 for Paper 1.21.4, Java 25 for Paper 26.1+).
 
-```bash
-git clone https://github.com/twiks228/J2KPerms.git
-cd J2KPerms
-```
+| Server | Support |
+| --- | --- |
+| Paper 1.21.4 | Build target. No in-game validation for this release |
+| Later Paper, Purpur and RiftCore | Candidates for testing on a staging server. No verified upper version limit |
+| Older than 1.21.4 | Below the declared API version |
+| Spigot / CraftBukkit | Uses Bukkit APIs, but compatibility has not been tested |
+| Folia, Fabric, Forge, Velocity, BungeeCord | Unsupported. Install on the Paper backend behind a proxy |
 
-Если вы скачали ZIP, распакуйте его и откройте терминал в каталоге с `pom.xml`.
+The language links above switch documentation only. The in-game interface is primarily Russian. This version has no global English language switch.
 
-**Windows PowerShell**
+## Install
 
-```powershell
-.\mvnw.cmd clean package
-```
+1. Download the JAR above. GitHub’s source archives are for developers.
+2. Stop the server and back up existing plugin data and databases.
+3. Put one copy of `J2KPerms-0.9.0.jar` in `plugins/` and remove older copies of the same plugin.
+4. Start Paper and check the log. Try `/j2k me` and, as an administrator, `/j2k`.
 
-**Linux и macOS**
+Edit the generated files in `plugins/J2KPerms/`. The [bundled templates](src/main/resources) are defaults for new installations. Merge example keys into existing YAML sections and use spaces for indentation.
 
-```sh
-sh ./mvnw clean package
-```
+## Commands
 
-Готовый файл — **`target/J2KPerms-0.9.0.jar`**. При установленном Maven также работает `mvn clean package`. На GitHub откройте Actions → Build → успешный запуск → Artifacts и распакуйте архив J2KPerms.
+| Command | Purpose |
+| --- | --- |
+| `/j2k me` | View your rank, expiration and permissions |
+| `/donate` | Compare public groups and quotas without payments |
+| `/titles` | Select or remove an unlocked title |
+| `/j2k` | Open the administrator dashboard |
+| `/j2k settings` | Inspect settings and recent permission changes |
+| `/prefix Steve &6[Leader]` | Set a personal tag |
+| `/prefix Steve clear` | Restore the group tag |
+| `/j2k reload` | Reload settings |
 
-## Установка
+Administration requires `j2k.admin`, granted to operators by default. Keep it out of public groups.
 
-1. Остановите сервер Paper. Перед обновлением сохраните копию каталога данных плагина и базы.
-2. Поместите один JAR J2KPerms в `plugins/`. Уберите предыдущую версию из этой папки.
-3. Запустите сервер и проверьте журнал загрузки. Откройте `/j2k me` и проверьте меню `/j2k` под администратором.
-4. Изменяйте рабочие файлы в `plugins/J2KPerms/`. В [src/main/resources](src/main/resources) хранятся шаблоны для новых установок. После изменения исходных шаблонов пересоберите JAR.
+### Create a builder rank
 
-Сборка использует Spigot API 1.21.4 и целевую версию Java 21. Для запуска сервера выбирайте JDK по требованиям конкретной версии Paper. Совместимость с каждой сборкой сервера проверяйте на копии мира.
+In `/j2k` open Groups → Create group. Enter `builder`, choose a template, color and icon, then confirm. Open the group to add permissions. The catalog groups registered Bukkit permissions by their first segment. Enter dynamic permissions manually if they are missing.
 
-## Первые шаги
+Use the quota buttons to adjust homes, claims, listings and orders. Click the label to reset a direct limit. Personal quotas take priority over the primary group. The preview ignores operator status and personal permissions without changing your actual group.
 
-| Команда | Для кого | Результат |
-| --- | --- | --- |
-| `/j2k me` | Игрок | Своя группа, возможности и срок |
-| `/donate` | Игрок | Сравнение привилегий и квот без приёма платежей |
-| `/titles` | Игрок | Выбор или снятие доступного титула |
-| `/j2k` | Администратор | Конструктор групп и управление игроками |
-| `/j2k settings` | Администратор | Настройки и история изменений |
-| `/prefix Steve &6[Лидер]` | Администратор | Персональный тег игрока |
-| `/prefix Steve clear` | Администратор | Возврат к групповому тегу |
-| `/j2k reload` | Администратор | Перечитать настройки |
-
-Для администрирования нужно право `j2k.admin`. По умолчанию оно есть у операторов. Не добавляйте его в общедоступные группы.
-
-### Создаём группу строителей через меню
-
-1. Откройте `/j2k` → «Группы» → «Создать группу». Введите `builder`.
-2. Выберите шаблон «Строитель», цвет и значок. Проверьте набор возможностей и подтвердите создание центральной кнопкой.
-3. Откройте группу → «Добавить право» → «Все зарегистрированные права». Каталог сортирует разрешения Bukkit по первому слову до точки. Некоторые плагины проверяют права динамически, такие имена можно ввести вручную.
-4. В «Индивидуальных лимитах» настройте дома, регионы, лоты и заказы. Плюс и минус меняют значение, нажатие на название сбрасывает прямую настройку. Личная квота важнее квоты основной группы.
-5. Нажмите «Проверить группу». Этот режим показывает расчёт без OP и персональных прав. Он не меняет группу администратора. Чтобы выдать созданную группу, выполните `/j2k set Steve builder`.
-
-### Тот же пример командами
-
-Если группа уже создана в меню, пропустите первую строку. Замените Steve на имя игрока, который уже заходил на сервер.
+Alternatively, run these commands. Skip the first line if you already created the group. Replace Steve with a known player.
 
 ```text
 /j2k create builder
@@ -85,73 +72,83 @@ sh ./mvnw clean package
 /j2k check Steve mayak.homes.10
 ```
 
-Право — строка, которую проверяет конкретный плагин. Например, Mayak читает `mayak.homes.10` как лимит в десять домов. Выдача этого права сама по себе не создаёт команду дома.
+A permission is a key checked by a plugin. Mayak interprets `mayak.homes.10` as a ten-home quota. The commands themselves come from Mayak.
 
-| Действие | Пример | Что меняется |
+| Rule | Example | Effect |
 | --- | --- | --- |
-| Разрешить | `/j2k node vip allow j2k.chat.color` | Группа получает право на цвет |
-| Запретить | `/j2k node vip deny j2k.chat.color` | У группы появляется явный запрет |
-| Убрать правило | `/j2k node vip remove j2k.chat.color` | Итог снова зависит от остальных правил и наследования |
-| Проверить | `/j2k check Steve j2k.chat.color` | Показывает результат и источник права |
+| Allow | `/j2k node vip allow j2k.chat.color` | Grant colored chat |
+| Deny | `/j2k node vip deny j2k.chat.color` | Explicitly deny it |
+| Remove | `/j2k node vip remove j2k.chat.color` | Clear the rule so other permissions and inheritance apply |
+| Check | `/j2k check Steve j2k.chat.color` | Inspect the result and source |
 
-## Настройки сервера
+## Configuration
 
-| Файл | Назначение |
+| File | Settings |
 | --- | --- |
-| [config.yml](src/main/resources/config.yml) | Группы, вес, наследование, префиксы, суффиксы и лимит изменений |
-| [designer.yml](src/main/resources/designer.yml) | Палитра, шаблоны, каталог прав, титулы и витрина привилегий |
-| [interface.yml](src/main/resources/interface.yml) | Оформление меню |
-| [network.yml](src/main/resources/network.yml) | Режим работы и подключение к MySQL |
-| [plugin.yml](src/main/resources/plugin.yml) | Команды, псевдонимы и зависимости для разработчиков |
+| [config.yml](src/main/resources/config.yml) | Groups, weights, parents, tags and change limits |
+| [designer.yml](src/main/resources/designer.yml) | Palette, templates, permission catalog, titles and comparison menu |
+| [interface.yml](src/main/resources/interface.yml) | Menu styling |
+| [network.yml](src/main/resources/network.yml) | Storage mode and MySQL |
+| [plugin.yml](src/main/resources/plugin.yml) | Command and dependency declarations |
 
-### Своя привилегия в YAML
-
-Добавьте `architect` внутрь существующего раздела `groups` в рабочем `config.yml`. Сохраните группы `default`, `vip` и `premium`. В этом примере архитектор наследует VIP и получает собственный лимит домов.
+Merge this rank into the existing groups section of config.yml. Keep the default, vip and premium groups.
 
 ```yaml
 groups:
   architect:
     weight: 30
     parents: [vip]
-    prefix: '&3[Архитектор] &f'
+    prefix: '&3[Architect] &f'
     suffix: ''
     icon: BRICKS
     public: true
     nodes: [mayak.homes.20, j2k.title.builder]
 ```
 
-Для скрытия группы из сравнения укажите `public: false`. Чтобы отключить витрину целиком, измените `donate-enabled` в `designer.yml`. Там же можно изменить цвета и текст титулов.
+Set `public: false` to hide one group. To disable the comparison menu and customize titles, edit designer.yml
 
 ```yaml
 donate-enabled: false
 colors: ['25D9CD', '5C98FF', 'FFFFFF']
 titles:
-  player: '&7[Путник]'
-  builder: '&a[Зодчий]'
-  hero: '&6[Герой]'
+  player: '&7[Traveler]'
+  builder: '&a[Builder]'
+  hero: '&6[Hero]'
 ```
 
-Примените изменения через `/j2k reload`. Титул `player` доступен всем. Для героя выдайте `/j2k node vip allow j2k.title.hero`. В `/j2k settings` → «История прав» доступны последние 500 успешных изменений.
+Run `/j2k reload`. Everyone can use the player title. Grant hero with `/j2k node vip allow j2k.title.hero`. The settings menu shows the latest 500 successful changes.
 
-### Значки в чате и TAB
+### Optional icons
 
-[Готовый RiftIcons для 26.4.1](extras/RiftIcons/RiftIcons-26.4.1.zip) · [Исходный генератор](extras/RiftIcons/IconBuilder.java)
+[Download RiftIcons for 26.4.1](extras/RiftIcons/RiftIcons-26.4.1.zip) · [Generator source](extras/RiftIcons/IconBuilder.java)
 
-Подключите пакет на клиенте или через сервер. В `designer.yml` включите `icons-enabled: true`. В `glyphs` символы U+E201, U+E202 и U+E203 соответствуют default, vip и premium. В [Mayak](https://github.com/twiks228/Mayak) оставьте `{tag}` в шаблоне имени файла `display.yml`. Если вместо значка виден квадрат, проверьте версию пакета и конфликты шрифтов.
+Enable the pack on compatible clients before setting `icons-enabled: true` in designer.yml. Glyphs U+E201 through U+E203 correspond to default, vip and premium. Keep `{tag}` in Mayak’s display.yml. Check font conflicts if icons appear as squares. The resource pack version is independent of the plugin API.
 
-Для пересборки значков создайте папку `outputs` в корне проекта и выполните `java extras/RiftIcons/IconBuilder.java`. Это отдельный шаг по желанию. Maven собирает сам плагин без ресурспака.
+To regenerate the pack, create an outputs directory at the project root and run `java extras/RiftIcons/IconBuilder.java`. This is optional.
 
-### Один сервер или сеть
+### Network
 
-Оставьте `mode: local` для локальных файлов. Для общей базы MySQL назначьте один сервер `publisher`, остальные — `replica`. Укажите одинаковые `network` и адрес базы в рабочих файлах. По умолчанию интервал равен 15 секундам. Перед переходом сделайте резервную копию. Vault и PlaceholderAPI подключаются отдельно при необходимости.
+Use `mode: local` for local files. For shared MySQL use one `publisher` and set other servers to `replica` with the same network and database. The default interval is 15 seconds. Back up existing data first. Vault and PlaceholderAPI are optional integrations.
 
-## Если что-то пошло не так
+## Build
 
-| Симптом | Что проверить |
+Install a JDK 21 or newer. Check both `java -version` and `javac -version`. The wrapper downloads Maven 3.9.11 and dependencies on the first run. Each project builds independently.
+
+```sh
+git clone https://github.com/twiks228/J2KPerms.git
+cd J2KPerms
+```
+
+| Platform | Command from the directory containing pom.xml |
 | --- | --- |
-| `release version 21 not supported` | Посмотрите версию Java в выводе `.\mvnw.cmd -v` или `sh ./mvnw -v`. Укажите в JAVA_HOME каталог JDK 21 или новее |
-| Не скачивается зависимость | Проверьте доступ к Maven Central, Spigot, JitPack и ExtendedClip. Повторите сборку с параметром `-U` |
-| Сервер не видит плагин | Проверьте версию Java сервера, отсутствие второго JAR и первую ошибку загрузки в `logs/latest.log` |
-| YAML не применяется | Проверьте рабочую папку, отступы пробелами и повторяющиеся ключи. Для изменения существующей секции объединяйте поля |
+| Windows PowerShell | `.\mvnw.cmd clean package` |
+| macOS / Linux | `sh ./mvnw clean package` |
+| System Maven | `mvn clean package` |
 
-Перед публикацией уберите из логов и конфигураций пароли, адреса вебхуков и данные игроков. В отчёте об ошибке укажите версии Java, Paper и плагина, шаги воспроизведения и фрагмент журнала.
+Output: **`target/J2KPerms-0.9.0.jar`**. The project compiles against Spigot API 1.21.4 with Java release 21. [GitHub Actions](https://github.com/twiks228/J2KPerms/actions) also produces build artifacts.
+
+## Troubleshooting
+
+- If Maven reports an unsupported release, check the JDK used by the wrapper with the `-v` option and correct JAVA_HOME.
+- For dependency errors check Maven Central, Spigot, JitPack and ExtendedClip connectivity, then retry with `-U`.
+- For startup errors check the first exception in `logs/latest.log`. Include the server build, plugin version, Java version and reproduction steps in your issue. Remove passwords, webhook URLs and player data before sharing logs.
